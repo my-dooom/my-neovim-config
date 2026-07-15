@@ -19,23 +19,28 @@ return {
     -- jumps somewhere useful for debugging.
     {
         "neovim/nvim-lspconfig",
-        opts = function()
-            local keys = require("lazyvim.plugins.lsp.keymaps").get()
-            keys[#keys + 1] = {
-                "gI",
-                function()
-                    local fzf = require("fzf-lua")
-                    local opts = { jump_to_single_result = true }
-                    for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
-                        local caps = c.server_capabilities
-                        if caps and caps.implementationProvider then
-                            return fzf.lsp_implementations(opts)
-                        end
-                    end
-                    return fzf.lsp_definitions(opts)
-                end,
-                desc = "Goto Implementation / Definition (FZF)",
-            }
-        end,
+        opts = {
+            servers = {
+                ["*"] = {
+                    keys = {
+                        {
+                            "gI",
+                            function()
+                                local fzf = require("fzf-lua")
+                                local opts = { jump_to_single_result = true }
+                                for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+                                    local caps = c.server_capabilities
+                                    if caps and caps.implementationProvider then
+                                        return fzf.lsp_implementations(opts)
+                                    end
+                                end
+                                return fzf.lsp_definitions(opts)
+                            end,
+                            desc = "Goto Implementation / Definition (FZF)",
+                        },
+                    },
+                },
+            },
+        },
     },
 }
