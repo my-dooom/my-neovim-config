@@ -4,11 +4,13 @@ return {
     --- @type agentic.PartialUserConfig
     opts = {
         provider = "copilot-acp",
-        model = "gpt-5.2",
         acp_providers = {
             ["copilot-acp"] = {
                 command = "C:/Users/miszc/AppData/Local/Microsoft/WinGet/Packages/GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe/copilot.exe",
                 args = { "--acp" },
+                -- agentic.nvim reads the model per provider; a top-level `model`
+                -- option doesn't exist and was silently ignored.
+                initial_model = "gpt-5.2",
             },
         },
     },
