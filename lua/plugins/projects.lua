@@ -1,9 +1,13 @@
 local function load_project_session(choice)
     local persistence = require("persistence")
     vim.cmd("cd " .. vim.fn.fnameescape(choice))
-    local session_file = persistence.current()
 
-    if vim.fn.filereadable(session_file) == 1 then
+    -- persistence.load() falls back to the branch-less session when the current
+    -- git branch has none, so check both files before reporting "no session".
+    local has_session = vim.fn.filereadable(persistence.current()) == 1
+        or vim.fn.filereadable(persistence.current({ branch = false })) == 1
+
+    if has_session then
         persistence.load()
 
         local bufs = vim.api.nvim_list_bufs()
@@ -12,8 +16,8 @@ local function load_project_session(choice)
             if
                 vim.api.nvim_buf_is_valid(bufnr)
                 and vim.api.nvim_buf_get_name(bufnr) == ""
-                and not vim.api.nvim_buf_get_option(bufnr, "modified")
-                and vim.api.nvim_buf_get_option(bufnr, "buftype") == ""
+                and not vim.bo[bufnr].modified
+                and vim.bo[bufnr].buftype == ""
             then
                 pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
             end
@@ -21,6 +25,16 @@ local function load_project_session(choice)
     else
         vim.notify("No saved persistence session for this project.", vim.log.levels.INFO)
     end
+end
+
+local function pick_project()
+    -- project.nvim returns the oldest project first; list the most recent first.
+    local projects = vim.fn.reverse(require("project_nvim").get_recent_projects())
+    vim.ui.select(projects, { prompt = "Select Project:" }, function(choice)
+        if choice then
+            load_project_session(choice)
+        end
+    end)
 end
 
 return {
@@ -38,9 +52,11 @@ return {
         config = function(_, opts)
             require("project_nvim").setup(opts)
 
-            -- Override the default Telescope projects action to restore session
-            local telescope = require("telescope")
-            telescope.load_extension("projects")
+            -- Register the `:Telescope projects` extension once telescope loads,
+            -- instead of forcing telescope itself to load at startup.
+            LazyVim.on_load("telescope.nvim", function()
+                require("telescope").load_extension("projects")
+            end)
         end,
     },
 
@@ -48,18 +64,7 @@ return {
     {
         "folke/persistence.nvim",
         keys = {
-            {
-                "<leader>fp",
-                function()
-                    local contents = require("project_nvim").get_recent_projects()
-                    vim.ui.select(contents, { prompt = "Select Project:" }, function(choice)
-                        if choice then
-                            load_project_session(choice)
-                        end
-                    end)
-                end,
-                desc = "Recent Projects (restore session)",
-            },
+            { "<leader>fp", pick_project, desc = "Recent Projects (restore session)" },
         },
     },
 
@@ -71,14 +76,7 @@ return {
                 icon = "󰣞 ",
                 key = "p",
                 desc = "Projects",
-                action = function()
-                    local contents = require("project_nvim").get_recent_projects()
-                    vim.ui.select(contents, { prompt = "Select Project:" }, function(choice)
-                        if choice then
-                            load_project_session(choice)
-                        end
-                    end)
-                end,
+                action = pick_project,
             })
         end,
     },
