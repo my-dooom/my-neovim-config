@@ -6,8 +6,18 @@ return {
             local fzf = require("fzf-lua")
             fzf.setup({})
 
-            vim.keymap.set("n", "<leader>gb", fzf.git_bcommits, { noremap = true, silent = true, desc = "Git FZF (B)commits" })
-            vim.keymap.set("n", "<leader>gs", fzf.git_status, { noremap = true, silent = true, desc = "Git FZF (S)tatus" })
+            vim.keymap.set(
+                "n",
+                "<leader>gb",
+                fzf.git_bcommits,
+                { noremap = true, silent = true, desc = "Git FZF (B)commits" }
+            )
+            vim.keymap.set(
+                "n",
+                "<leader>gs",
+                fzf.git_status,
+                { noremap = true, silent = true, desc = "Git FZF (S)tatus" }
+            )
         end,
     },
 

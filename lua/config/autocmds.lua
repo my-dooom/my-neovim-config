@@ -9,8 +9,8 @@
 
 -- Disable swap files for agentic.nvim buffers (Unicode names break swap on Windows)
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "AgenticChat", "AgenticInput", "AgenticCode", "AgenticFiles", "AgenticDiagnostics" },
-  callback = function()
-    vim.opt_local.swapfile = false
-  end,
+    pattern = { "AgenticChat", "AgenticInput", "AgenticCode", "AgenticFiles", "AgenticDiagnostics" },
+    callback = function()
+        vim.opt_local.swapfile = false
+    end,
 })
