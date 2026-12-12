@@ -4,7 +4,10 @@ return {
         -- choose between "single", "rounded", "bold" and "double".
         border = "bold",
         excluded_ft = { "packer", "TelescopePrompt", "mason" },
-        highlight = nil, -- nil|string|function. See the docs's Highlights section
+        -- Pink separator around the active window. This replaces the old
+        -- `VertSplit` highlight in lazy.lua, which had no effect: Neovim draws
+        -- separators with `WinSeparator`, and the colorscheme sets that directly.
+        highlight = "#ff007c", -- nil|string|function. See the docs's Highlights section
         animate = {
             ---@type "shift"|"progressive"|false
             enabled = "shift", -- false to disable or choose a option below (e.g. "shift") and set option for it if needed
