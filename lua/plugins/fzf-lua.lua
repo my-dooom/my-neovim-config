@@ -2,23 +2,36 @@ return {
     {
         "ibhagwan/fzf-lua",
         dependencies = { "nvim-tree/nvim-web-devicons" },
-        config = function()
-            local fzf = require("fzf-lua")
-            fzf.setup({})
-
-            vim.keymap.set(
-                "n",
+        cmd = "FzfLua",
+        opts = {},
+        -- Declared as lazy `keys` (not vim.keymap.set in config): LazyVim skips its
+        -- own default for any lhs managed by lazy, otherwise its <leader>gb
+        -- (Git Blame Line) would override this map on VeryLazy.
+        keys = {
+            {
                 "<leader>gb",
-                fzf.git_bcommits,
-                { noremap = true, silent = true, desc = "Git FZF (B)commits" }
-            )
-            vim.keymap.set(
-                "n",
+                function()
+                    require("fzf-lua").git_bcommits()
+                end,
+                desc = "Git FZF (B)commits",
+            },
+            {
                 "<leader>gs",
-                fzf.git_status,
-                { noremap = true, silent = true, desc = "Git FZF (S)tatus" }
-            )
-        end,
+                function()
+                    require("fzf-lua").git_status()
+                end,
+                desc = "Git FZF (S)tatus",
+            },
+        },
+    },
+
+    -- The telescope extra also maps <leader>gs; drop it so the map above always wins.
+    {
+        "nvim-telescope/telescope.nvim",
+        optional = true,
+        keys = {
+            { "<leader>gs", false },
+        },
     },
 
     -- Make `gI` always useful. Pyright/basedpyright (and many other servers)
@@ -29,23 +42,28 @@ return {
     -- jumps somewhere useful for debugging.
     {
         "neovim/nvim-lspconfig",
-        opts = function()
-            local keys = require("lazyvim.plugins.lsp.keymaps").get()
-            keys[#keys + 1] = {
-                "gI",
-                function()
-                    local fzf = require("fzf-lua")
-                    local opts = { jump_to_single_result = true }
-                    for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
-                        local caps = c.server_capabilities
-                        if caps and caps.implementationProvider then
-                            return fzf.lsp_implementations(opts)
-                        end
-                    end
-                    return fzf.lsp_definitions(opts)
-                end,
-                desc = "Goto Implementation / Definition (FZF)",
-            }
-        end,
+        opts = {
+            servers = {
+                ["*"] = {
+                    keys = {
+                        {
+                            "gI",
+                            function()
+                                local fzf = require("fzf-lua")
+                                local opts = { jump_to_single_result = true }
+                                for _, c in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+                                    local caps = c.server_capabilities
+                                    if caps and caps.implementationProvider then
+                                        return fzf.lsp_implementations(opts)
+                                    end
+                                end
+                                return fzf.lsp_definitions(opts)
+                            end,
+                            desc = "Goto Implementation / Definition (FZF)",
+                        },
+                    },
+                },
+            },
+        },
     },
 }
