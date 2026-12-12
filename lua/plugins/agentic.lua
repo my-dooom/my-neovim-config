@@ -3,14 +3,10 @@ return {
 
   --- @type agentic.PartialUserConfig
   opts = {
-    provider = "copilot-acp",
-    model = "gpt-5.2",
-    acp_providers = {
-      ["copilot-acp"] = {
-        command = "C:/Users/miszc/AppData/Local/Microsoft/WinGet/Packages/GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe/copilot.exe",
-        args = { "--acp" },
-      },
-    },
+    -- Claude via ACP. Needs the adapter on PATH:
+    --   npm i -g @agentclientprotocol/claude-agent-acp
+    -- It reuses your Claude Code login.
+    provider = "claude-agent-acp",
   },
 
   -- these are just suggested keymaps; customize as desired
@@ -43,7 +39,7 @@ return {
       mode = { "n", "v", "i" },
     },
     {
-      "<leader>ad", -- ai Diagnostics
+      "<leader>ax", -- ai diagnostics (<leader>ad = claudecode Deny diff)
       function()
           require("agentic").add_current_line_diagnostics()
       end,
@@ -51,7 +47,7 @@ return {
       mode = { "n" },
     },
     {
-      "<leader>aD", -- ai all Diagnostics
+      "<leader>aX", -- ai all diagnostics
       function()
           require("agentic").add_buffer_diagnostics()
       end,
