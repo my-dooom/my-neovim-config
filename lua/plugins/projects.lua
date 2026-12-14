@@ -4,15 +4,18 @@ local function load_project_session(choice)
   local session_file = persistence.current()
 
   if vim.fn.filereadable(session_file) == 1 then
-    persistence.load()
+    local ok, err = pcall(persistence.load)
+    if not ok then
+      vim.notify("Session restore failed: " .. tostring(err), vim.log.levels.WARN)
+    end
 
     local bufs = vim.api.nvim_list_bufs()
     for i = #bufs, 1, -1 do
       local bufnr = bufs[i]
       if vim.api.nvim_buf_is_valid(bufnr)
           and vim.api.nvim_buf_get_name(bufnr) == ""
-          and not vim.api.nvim_buf_get_option(bufnr, "modified")
-          and vim.api.nvim_buf_get_option(bufnr, "buftype") == "" then
+          and not vim.bo[bufnr].modified
+          and vim.bo[bufnr].buftype == "" then
         pcall(vim.api.nvim_buf_delete, bufnr, { force = true })
       end
     end
@@ -65,7 +68,11 @@ return {
   {
     "folke/snacks.nvim",
     opts = function(_, opts)
-      table.insert(opts.dashboard.preset.keys, 5, {
+      local keys = vim.tbl_get(opts, "dashboard", "preset", "keys")
+      if not keys then
+        return
+      end
+      table.insert(keys, math.min(5, #keys + 1), {
         icon = "󰣞 ",
         key = "p",
         desc = "Projects",
